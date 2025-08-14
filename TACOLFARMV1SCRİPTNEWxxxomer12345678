@@ -1,0 +1,103 @@
+-- Çöl Farm Menü Scripti
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui", player.PlayerGui)
+screenGui.Name = "ColFarmMenu"
+
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(255, 200, 100)
+mainFrame.Active = true
+mainFrame.Draggable = true
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", mainFrame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "Çöl Farm"
+title.TextScaled = true
+title.BackgroundColor3 = Color3.fromRGB(255, 170, 50)
+title.TextColor3 = Color3.fromRGB(0, 0, 0)
+Instance.new("UICorner", title).CornerRadius = UDim.new(0, 12)
+
+local btn1 = Instance.new("TextButton", mainFrame)
+btn1.Size = UDim2.new(1, -20, 0, 50)
+btn1.Position = UDim2.new(0, 10, 0, 50)
+btn1.Text = "Oparasyon Açma"
+btn1.TextScaled = true
+btn1.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+btn1.TextColor3 = Color3.fromRGB(0, 0, 0)
+Instance.new("UICorner", btn1).CornerRadius = UDim.new(0, 10)
+
+local btn2 = Instance.new("TextButton", mainFrame)
+btn2.Size = UDim2.new(1, -20, 0, 50)
+btn2.Position = UDim2.new(0, 10, 0, 110)
+btn2.Text = "Çöl Farm Başlat"
+btn2.TextScaled = true
+btn2.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+btn2.TextColor3 = Color3.fromRGB(0, 0, 0)
+Instance.new("UICorner", btn2).CornerRadius = UDim.new(0, 10)
+
+-- Oparasyon Açma (Teleport + Script)
+btn1.MouseButton1Click:Connect(function()
+    -- Oyuna teleport
+    local success, err = pcall(function()
+        game:GetService("TeleportService"):Teleport(6912372358, player)
+    end)
+    if not success then
+        warn("Teleport başarısız: "..tostring(err))
+    end
+
+    -- Scripti çalıştır
+    local ok, err2 = pcall(function()
+        local response = game:HttpGet("https://raw.githubusercontent.com/xxxhubTeaamammama/Screen/refs/heads/main/ScreenGuisScriptByxxxhubTADUZENL%C4%B0SCREENGU%C4%B0AC%C4%B0")
+        loadstring(response)()
+    end)
+    if not ok then
+        warn("Oparasyon Açma Scripti çalışmadı: "..tostring(err2))
+    end
+end)
+
+-- Çöl Farm Başlat (Sadece ekran efektlerini kaldır, oyun hızlandır, NPC ultra hızlı)
+btn2.MouseButton1Click:Connect(function()
+    -- PlayerGui içindeki engelleyici efektleri kaldır
+    for _, v in pairs(player.PlayerGui:GetDescendants()) do
+        if v:IsA("BlurEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("Frame") or v:IsA("ImageLabel") then
+            pcall(function()
+                v.Visible = false
+                if v:IsA("BlurEffect") or v:IsA("ColorCorrectionEffect") then
+                    v.Enabled = false
+                end
+            end)
+        end
+    end
+    for _, eff in pairs(game.Lighting:GetChildren()) do
+        if eff:IsA("BlurEffect") or eff:IsA("ColorCorrectionEffect") or eff:IsA("DepthOfFieldEffect") then
+            eff:Destroy()
+        end
+    end
+
+    -- Oyun hızlandırma
+    if player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = 200
+        player.Character.Humanoid.JumpPower = 150
+    end
+    task.spawn(function()
+        while task.wait(0.5) do
+            for _, npc in pairs(workspace:GetDescendants()) do
+                if npc:IsA("Model") and npc:FindFirstChildOfClass("Humanoid") and not game.Players:GetPlayerFromCharacter(npc) then
+                    local hum = npc:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.WalkSpeed = 500
+                        hum.JumpPower = 100
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Çöl Farm scriptlerini çalıştır
+    pcall(function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Kill-NPCs-or-bots-25445"))()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fe-avto-kill-npcs-38754"))()
+    end)
+end)
